@@ -1,0 +1,113 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+using namespace std;
+
+class Student {
+public:
+    int rollNo;
+    string name;
+    float marks;
+
+    void input() {
+        cout << "Enter Roll No: ";
+        cin >> rollNo;
+        cin.ignore();
+        cout << "Enter Name: ";
+        getline(cin, name);
+        cout << "Enter Marks: ";
+        cin >> marks;
+    }
+
+    void display() {
+        cout << "Roll No: " << rollNo << "\tName: " << name << "\tMarks: " << marks << endl;
+    }
+};
+
+void addStudent() {
+    Student s;
+    ofstream file("students.txt", ios::app);
+    s.input();
+    file << s.rollNo << " " << s.name << " " << s.marks << endl;
+    file.close();
+    cout << "✅ Student record added successfully!\n";
+}
+
+void displayAll() {
+    ifstream file("students.txt");
+    Student s;
+    cout << "\n--- Student Records ---\n";
+    while (file >> s.rollNo >> s.name >> s.marks) {
+        s.display();
+    }
+    file.close();
+}
+
+void searchStudent() {
+    ifstream file("students.txt");
+    int roll;
+    bool found = false;
+    Student s;
+    cout << "Enter Roll No to search: ";
+    cin >> roll;
+    while (file >> s.rollNo >> s.name >> s.marks) {
+        if (s.rollNo == roll) {
+            cout << "Record found!\n";
+            s.display();
+            found = true;
+            break;
+        }
+    }
+    if (!found) cout << "❌ Record not found!\n";
+    file.close();
+}
+
+void deleteStudent() {
+    ifstream fin("students.txt");
+    ofstream fout("temp.txt");
+    int roll;
+    bool found = false;
+    Student s;
+    cout << "Enter Roll No to delete: ";
+    cin >> roll;
+
+    while (fin >> s.rollNo >> s.name >> s.marks) {
+        if (s.rollNo != roll)
+            fout << s.rollNo << " " << s.name << " " << s.marks << endl;
+        else
+            found = true;
+    }
+    fin.close();
+    fout.close();
+    remove("students.txt");
+    rename("temp.txt", "students.txt");
+    if (found)
+        cout << "✅ Record deleted successfully!\n";
+    else
+        cout << "❌ Record not found!\n";
+}
+
+int main() {
+    int choice;
+    do {
+        cout << "\n===== Student Management System =====";
+        cout << "\n1. Add Student";
+        cout << "\n2. Display All Students";
+        cout << "\n3. Search Student";
+        cout << "\n4. Delete Student";
+        cout << "\n5. Exit";
+        cout << "\nEnter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: addStudent(); break;
+        case 2: displayAll(); break;
+        case 3: searchStudent(); break;
+        case 4: deleteStudent(); break;
+        case 5: cout << "Exiting..."; break;
+        default: cout << "Invalid choice!\n";
+        }
+    } while (choice != 5);
+
+    return 0;
+}
